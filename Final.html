@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>RPG OOP 다형성 시각화</title>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+    <div class="max-w-3xl mx-auto">
+        <h1 class="text-3xl font-extrabold text-slate-800 text-center mb-10">OOP 상속 및 다형성 시각화</h1>
+
+        <!-- 트리 구조 시작 -->
+        <div class="flex flex-col items-center">
+            <!-- 1. ADT -->
+            <div class="w-64 bg-slate-800 text-slate-200 p-4 rounded-xl shadow-lg border-2 border-slate-700">
+                <h2 class="font-bold border-b border-slate-600 mb-2 pb-1">CharacterADT</h2>
+                <p class="text-[10px]">+ name: str</p>
+                <p class="text-[10px]">+ hp: int</p>
+                <p class="text-[10px] text-yellow-400"># attack()</p>
+                <p class="text-[10px] text-yellow-400"># use_skill()</p>
+            </div>
+            <!-- 연결선 -->
+            <div class="h-8 w-1 bg-slate-500"></div>
+
+            <!-- 2. Base Class -->
+            <div class="w-64 bg-slate-600 text-slate-200 p-4 rounded-xl shadow-lg border-2 border-slate-500 cursor-pointer hover:bg-slate-700 transition" onclick="runAllActions('GameCharacter')">
+                <h2 class="font-bold border-b border-slate-500 mb-2 pb-1">GameCharacter</h2>
+                <p class="text-[10px]">- name, hp</p>
+                <p class="text-[10px] text-yellow-300">+ attack()</p>
+                <p class="text-[10px] text-yellow-300">+ use_skill()</p>
+            </div>
+            
+            <!-- 연결선 (트리 분기 시작) -->
+            <div class="h-8 w-1 bg-slate-500"></div>
+            <div class="w-[350px] h-1 bg-slate-500"></div>
+
+            <!-- 3. Instances -->
+            <div class="flex gap-10 mt-0">
+                <!-- Warrior -->
+                <div class="flex flex-col items-center">
+                    <div class="h-8 w-1 bg-slate-500"></div>
+                    <div class="w-40 p-4 bg-white border-2 border-blue-400 rounded-xl shadow-md cursor-pointer hover:shadow-xl transition" onclick="runAllActions('Warrior')">
+                        <h2 class="font-bold text-blue-700 border-b border-blue-200 mb-2 text-sm">Warrior</h2>
+                        <p class="text-[9px] text-slate-600">name: "전사", hp: 1200</p>
+                        <p class="text-[9px] text-slate-600 mb-2">rage: 50</p>
+                        <div class="text-[9px] font-bold text-white bg-blue-500 py-1 px-1 rounded mb-1 text-center">@Override attack()</div>
+                        <div class="text-[9px] font-bold text-white bg-blue-600 py-1 px-1 rounded text-center">@Override use_skill()</div>
+                    </div>
+                </div>
+
+                <!-- Mage -->
+                <div class="flex flex-col items-center">
+                    <div class="h-8 w-1 bg-slate-500"></div>
+                    <div class="w-40 p-4 bg-white border-2 border-purple-400 rounded-xl shadow-md cursor-pointer hover:shadow-xl transition" onclick="runAllActions('Mage')">
+                        <h2 class="font-bold text-purple-700 border-b border-purple-200 mb-2 text-sm">Mage</h2>
+                        <p class="text-[9px] text-slate-600">name: "마법사", hp: 800</p>
+                        <p class="text-[9px] text-slate-600 mb-2">mana: 100</p>
+                        <div class="text-[9px] font-bold text-white bg-purple-500 py-1 px-1 rounded mb-1 text-center">@Override attack()</div>
+                        <div class="text-[9px] font-bold text-white bg-purple-600 py-1 px-1 rounded text-center">@Override use_skill()</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 결과창 -->
+        <div id="log" class="mt-12 p-6 bg-white rounded-xl border border-slate-200 shadow-sm text-center">
+            <p class="text-slate-400 italic">클래스를 클릭하여 실행 결과를 확인하세요.</p>
+        </div>
+    </div>
+
+    <script>
+        let stats = { Warrior: { rage: 50 }, Mage: { mana: 100 } };
+        const characters = {
+            GameCharacter: { attack: () => "메서드 [attack()] 실행: 기본 공격 발동!", use_skill: () => "메서드 [use_skill()] 실행: 일반 스킬 시전!" },
+            Warrior: { attack: () => "메서드 [attack()] 실행: 검을 휘둘러 적을 벱니다.", use_skill: () => stats.Warrior.rage >= 10 ? (stats.Warrior.rage -= 10, `메서드 [use_skill()] 실행: '회전 베기' 사용! (남은 분노: ${stats.Warrior.rage})`) : "<span class='text-red-500 font-bold'>분노 부족!</span>" },
+            Mage: { attack: () => "메서드 [attack()] 실행: 스태프로 마법 발사!", use_skill: () => stats.Mage.mana >= 10 ? (stats.Mage.mana -= 10, `메서드 [use_skill()] 실행: '체인 라이트닝' 시전! (남은 마나: ${stats.Mage.mana})`) : "<span class='text-red-500 font-bold'>마나 부족!</span>" }
+        };
+
+        function runAllActions(charType) {
+            const char = characters[charType];
+            document.getElementById('log').innerHTML = `
+                <div class="text-left space-y-2">
+                    <p class="font-bold text-slate-800 border-b pb-2 mb-2 text-center">${charType} 클래스 오버라이드 실행 결과</p>
+                    <div class="text-xs bg-slate-50 p-2 rounded text-slate-700">1. ${char.attack()}</div>
+                    <div class="text-xs bg-slate-50 p-2 rounded text-slate-700">2. ${char.use_skill()}</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
